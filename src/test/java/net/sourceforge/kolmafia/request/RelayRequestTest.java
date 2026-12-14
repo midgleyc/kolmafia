@@ -949,6 +949,11 @@ public class RelayRequestTest {
 
   @Nested
   class CliEvents {
+    @BeforeAll
+    public static void beforeAll() {
+      Preferences.reset("RelayRequestTest.CliEvents");
+    }
+
     @Test
     public void messageUpdateReturnsLinesAsStringsWithHeadAndRefresh() throws Exception {
       var cleanups = withPasswordHash("xxxx");
@@ -969,6 +974,31 @@ public class RelayRequestTest {
         assertThat(body.getLongValue("refresh"), equalTo(refresh));
         assertThat(body.getJSONArray("events").size(), equalTo(1));
         assertThat(body.getJSONArray("events").getString(0), equalTo("hello"));
+      }
+    }
+
+    @Test
+    public void messageUpdateDecoratesJsCommandsAsLinks() throws Exception {
+      var cleanups =
+          new Cleanups(withPasswordHash("xxxx"), withProperty("relayDecorateJsCommands", true));
+      try (cleanups) {
+        var initial = RelayServer.pollMessages(null, 0);
+        var since = initial.head();
+        var refresh = initial.refresh();
+        RelayServer.addStatusMessage(
+            "<font color=green>Sending you to Display Case.<!--js(top.mainpane.location.href='/managecollection.php')--></font><br><br>");
+
+        var rr = new RelayRequest(false);
+        rr.constructURLString(
+            "KoLmafia/messageUpdate?since=" + since + "&refresh=" + refresh + "&pwd=xxxx", false);
+        rr.run();
+
+        assertThat(rr.responseCode, is(200));
+        JSONObject body = JSON.parseObject(rr.responseText);
+        assertThat(
+            body.getJSONArray("events").getString(0),
+            equalTo(
+                "<font color=green><span style=\"cursor:pointer;\" onclick=\"top.mainpane.location.href='/managecollection.php';\">Sending you to Display Case</span>.<!--js(top.mainpane.location.href='/managecollection.php')--></font><br><br>"));
       }
     }
   }

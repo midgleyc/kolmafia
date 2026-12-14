@@ -3574,7 +3574,11 @@ public class RelayRequest extends PasswordHashRequest {
 
       var events = new JSONArray();
       for (var event : batch.events()) {
-        events.add(event.html());
+        var html = event.html();
+        if (Preferences.getBoolean("relayDecorateJsCommands")) {
+          html = decorateJsCommands(html, false);
+        }
+        events.add(html);
       }
 
       var response = new JSONObject();
@@ -3833,24 +3837,29 @@ public class RelayRequest extends PasswordHashRequest {
   }
 
   private static final Pattern JS_COMMAND =
-      Pattern.compile("\"<font color=green>(.*?)\\.<!--js\\((.*?)\\)-->");
+      Pattern.compile("\"?<font color=green>(.*?)\\.<!--js\\((.*?)\\)-->");
 
-  private static String decorateJsCommands(String chatText) {
-    var matcher = JS_COMMAND.matcher(chatText);
-
-    if (!matcher.find()) return chatText;
-
-    return makeLink(chatText, matcher);
+  private static String decorateJsCommands(String text) {
+    return decorateJsCommands(text, true);
   }
 
-  private static String makeLink(String chatText, Matcher matcher) {
-    return chatText.substring(0, matcher.start(1))
-        + "<span style=\\\"cursor:pointer;\\\" onclick=\\\""
+  private static String decorateJsCommands(String text, boolean jsonString) {
+    var matcher = JS_COMMAND.matcher(text);
+
+    if (!matcher.find()) return text;
+
+    String open =
+        jsonString
+            ? "<span style=\\\"cursor:pointer;\\\" onclick=\\\""
+            : "<span style=\"cursor:pointer;\" onclick=\"";
+    String close = jsonString ? ";\\\">" : ";\">";
+    return text.substring(0, matcher.start(1))
+        + open
         + matcher.group(2)
-        + ";\\\">"
+        + close
         + matcher.group(1)
         + "</span>"
-        + chatText.substring(matcher.end(1));
+        + text.substring(matcher.end(1));
   }
 
   private void handleChat() {
