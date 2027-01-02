@@ -10570,8 +10570,7 @@ public class FightRequest extends GenericRequest {
       }
       case SkillPool.MICROMETEOR ->
           // Delevels by 25% initially, but decreases by 1% per use until reaching its minimum
-          // delevel
-          // of 10%.
+          // delevel of 10%.
           Preferences.increment("_micrometeoriteUses");
       case SkillPool.MACROMETEOR -> {
         if (responseText.contains("You quickly step") || skillSuccess) {
@@ -11438,6 +11437,11 @@ public class FightRequest extends GenericRequest {
       case SkillPool.GORE_YOUR_FOE -> {
         // failures also count
         if (responseText.contains("gore your foe") || skillSuccess) {
+          skillSuccess = true;
+        }
+      }
+      case SkillPool.PETASUS_DASH -> {
+        if (responseText.contains("you quickly exit stage left") || skillSuccess) {
           skillSuccess = true;
         }
       }

@@ -2672,6 +2672,7 @@ user	_perfectFreezeUsed	false
 user	_perfectlyFairCoinUsed	false
 user	_perilLocations
 user	_perilsForeseen	0
+user	_petasusDashUses	0
 user	_peteJukeboxFixed	0
 user	_peteJumpedShark	0
 user	_petePartyThrown	false

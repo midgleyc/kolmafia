@@ -158,6 +158,7 @@ Cast	Pastamastery	noodleSummons
 Cast	Peel Out	_petePeeledOut	[if(pref(peteMotorbikeTires,Racing Slicks),30,10)]
 Cast	Perfect Freeze	_perfectFreezeUsed
 Cast	Perpetrate Mild Evil	_mildEvilPerpetrated	3
+Cast	Petasus Dash	_petasusDashUses	11
 Cast	Pirate Bellow	_pirateBellowUsed
 Cast	Place your hat on their head	_snowmanHatPlaceUsed	3
 Cast	Portscan	_sourceTerminalPortscanUses	3
