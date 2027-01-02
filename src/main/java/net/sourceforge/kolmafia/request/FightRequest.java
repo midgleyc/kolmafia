@@ -7377,6 +7377,13 @@ public class FightRequest extends GenericRequest {
       FightRequest.logText(str, status);
     }
 
+    // You quickly doff your fast hat as a gesture of respect to your fallen foe{s}. This activates
+    // a hidden feature of the hat that makes time run backwards for a little while.
+    if (str.contains("You quickly doff your fast hat")) {
+      Preferences.increment("_pegasusPetasusAdventures", 1);
+      FightRequest.logText(str, status);
+    }
+
     if (str.contains("Having bent physics with your non-Euclidean curveball")) {
       Preferences.decrement("_curveballFightsLeft", 1, 0);
       FightRequest.logText(str, status);
